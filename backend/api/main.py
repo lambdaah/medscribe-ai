@@ -1,5 +1,11 @@
 # backend/api/main.py
 
+from dotenv import load_dotenv
+import os
+
+# Load environment variables from .env file FIRST
+load_dotenv()
+
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -7,6 +13,8 @@ from typing import List, Optional
 import sys
 import os
 import uuid
+from typing import List, Optional
+from services.rag_service import ClinicalRAGService  # Add this if missing
 
 # Add parent directory to path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -31,8 +39,19 @@ app.add_middleware(
 )
 
 # Initialize services
+# Initialize RAG service (add after vector_store initialization)
+
 processor = ClinicalDocumentProcessor()
 vector_store = ClinicalVectorStore()
+
+try:
+    rag_service = ClinicalRAGService(vector_store)
+    print("✓ RAG service initialized with LLM")
+except Exception as e:
+    print(f"⚠ RAG service failed to initialize: {e}")
+    print("  Make sure OPENAI_API_KEY is set in .env")
+    rag_service = None
+
 
 # Request/Response Models
 class DocumentUploadResponse(BaseModel):
@@ -61,6 +80,25 @@ class HealthCheck(BaseModel):
     status: str
     version: str
     services: dict
+
+class RAGExtractionRequest(BaseModel):
+    doc_id: str
+    query: str
+    top_k: int = 5
+
+class Finding(BaseModel):
+    type: str
+    value: str
+    section: str
+    confidence: str
+    details: Optional[str] = None
+
+class RAGExtractionResponse(BaseModel):
+    query: str
+    summary: str
+    findings: List[Finding]
+    sections_searched: List[str]
+    retrieved_chunks: int
 
 # Routes
 @app.get("/", response_model=HealthCheck)
@@ -213,6 +251,68 @@ async def delete_document(doc_id: str):
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error deleting document: {str(e)}")
+
+@app.post("/rag/extract", response_model=RAGExtractionResponse)
+async def rag_extract_information(request: RAGExtractionRequest):
+    """
+    Extract structured clinical information using full RAG pipeline.
+    
+    Combines vector retrieval with LLM generation for structured extraction.
+    """
+    if not rag_service:
+        raise HTTPException(
+            status_code=503,
+            detail="RAG service unavailable. Set OPENAI_API_KEY in .env file"
+        )
+    
+    try:
+        result = rag_service.extract_information(
+            query=request.query,
+            doc_id=request.doc_id,
+            top_k=request.top_k
+        )
+        
+        if "error" in result:
+            raise HTTPException(
+                status_code=500,
+                detail=f"RAG extraction failed: {result['error']}"
+            )
+        
+        formatted_findings = []
+        for finding in result.get("findings", []):
+            formatted_findings.append(Finding(
+                type=finding.get("type", "unknown"),
+                value=finding.get("value", ""),
+                section=finding.get("section", "unknown"),
+                confidence=finding.get("confidence", "medium"),
+                details=finding.get("details")
+            ))
+        
+        return RAGExtractionResponse(
+            query=request.query,
+            summary=result.get("summary", ""),
+            findings=formatted_findings,
+            sections_searched=result.get("sections_searched", []),
+            retrieved_chunks=result.get("retrieved_chunks", 0)
+        )
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Unexpected error: {str(e)}"
+        )
+
+@app.get("/rag/status")
+async def rag_status():
+    """Check if RAG service (LLM) is available"""
+    return {
+        "rag_available": rag_service is not None,
+        "llm_model": "gpt-4o-mini" if rag_service else None,
+        "requires": "OPENAI_API_KEY environment variable"
+    }
+
 
 # Run with: uvicorn api.main:app --reload
 if __name__ == "__main__":
