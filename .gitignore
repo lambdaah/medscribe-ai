@@ -1,0 +1,11 @@
+*.pyc
+__pycache__/
+.env
+*.db
+data/raw/*
+data/processed/*
+node_modules/
+.vscode/
+.DS_Store
+mlruns/
+venv/

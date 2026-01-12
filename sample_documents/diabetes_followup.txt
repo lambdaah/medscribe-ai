@@ -1,0 +1,28 @@
+FOLLOW-UP NOTE
+
+Date: January 10, 2026
+Patient: Jane Smith
+MRN: 12345678
+
+CHIEF COMPLAINT: 
+Diabetes management follow-up visit. Patient reports improved glucose control with current medication regimen. No new complaints or concerns at this time.
+
+CURRENT MEDICATIONS:
+1. Metformin 1000mg PO BID - for type 2 diabetes mellitus management, started 6 months ago, tolerating well
+2. Glipizide 5mg PO daily - for additional glycemic control, added 3 months ago
+3. Lisinopril 20mg PO daily - for hypertension and renal protection in diabetic patient
+4. Aspirin 81mg PO daily - for cardiovascular protection
+
+LABORATORY RESULTS (Drawn 01/08/2026):
+- Hemoglobin A1c: 8.5% (previous value 9.2% from 3 months ago, showing improvement)
+- Fasting glucose: 145 mg/dL (target is less than 130 mg/dL)
+- Creatinine: 1.0 mg/dL (stable, within normal limits)
+- eGFR: 75 mL/min (stable kidney function)
+- LDL cholesterol: 95 mg/dL (at goal)
+- Blood pressure: 128/78 mmHg (well controlled)
+
+ASSESSMENT AND PLAN:
+Type 2 Diabetes Mellitus - Patient shows significant improvement with HbA1c decreasing from 9.2% to 8.5% over the past 3 months. However, still not at goal of less than 7%. Patient reports good medication adherence and has been following dietary recommendations. Will continue current medication regimen and reassess in 3 months. Goal is to achieve HbA1c below 7% with lifestyle modifications and current medications. Patient educated on importance of continued glucose monitoring and dietary compliance.
+
+FOLLOW-UP:
+Return to clinic in 3 months for repeat HbA1c and fasting glucose. Patient to continue home glucose monitoring twice daily. Encouraged to maintain low-carbohydrate diet and increase physical activity to 30 minutes daily.

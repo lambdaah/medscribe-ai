@@ -1,0 +1,43 @@
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
+
+# ML & NLP
+torch
+transformers
+sentence-transformers
+langchain
+langchain-community
+langchain-openai
+
+# Vector Database
+weaviate-client
+
+# Data Processing
+pandas
+numpy
+pypdf
+python-docx
+
+# Database
+sqlalchemy
+psycopg2-binary
+alembic
+
+# Caching & Tasks
+redis
+celery
+
+# Monitoring & Logging
+mlflow
+prometheus-client
+
+# Testing
+pytest
+pytest-asyncio
+httpx
+
+# Utils
+python-dotenv
+pyyaml
